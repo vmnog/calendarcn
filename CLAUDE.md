@@ -207,3 +207,21 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, format check a
 - `docs/decisions/` — Architecture Decision Records (ADRs)
 - `docs/runbooks/` — operational procedures
 - `CONTRIBUTING.md` — full contribution guidelines
+
+## Agent skills
+
+### Issue tracker
+
+Tickets are local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles, kept as a `Status:` line in each ticket. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the repo root, and decisions in `docs/decisions/`. See `docs/agents/domain.md`.
+
+### Coordinator loop
+
+Tickets run through the domino-agents loop. Its project config is `docs/agents/domino-agents.md`.
