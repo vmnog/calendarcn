@@ -11,6 +11,10 @@ Entries marked **Breaking** can stop your code from compiling or change what it 
 
 Live in the registry, but not in a tagged release yet.
 
+### December 31, 2026
+
+- **Fixed** `calendar-core`: in month view, a day whose events fill its cell exactly shows them all. The last one was hidden behind "1 more", although it fits in the same row. [#106](https://github.com/vmnog/calendarcn/pull/106)
+
 ### November 23, 2026
 
 - **Improved** `calendar-core`, `event-details`, `time-grid`, `month-view`, `agenda-view`, `calendar-toaster`, `calendar-settings`, `calendar-list`, `sidebar-overlay`, `calendar-sidebar`, `details-sidebar`: every color is a CSS variable, so the calendar wears your shadcn/ui theme. The event details, the menus, the toasts, the dialogs and the sidebars read the calendar's own `--calendar-*` tokens, which the CLI adds to your CSS file and which default to your `--foreground`, `--popover`, `--border`, `--accent`, `--primary`, `--destructive` and `--sidebar-*` tokens. Set them in your CSS to restyle the calendar without editing a copied file. See [Theming](/docs/guides/theming). [#98](https://github.com/vmnog/calendarcn/pull/98)
