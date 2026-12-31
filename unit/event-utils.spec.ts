@@ -373,6 +373,36 @@ test.describe("events that end at midnight", () => {
   });
 });
 
+test.describe("month cells", () => {
+  const day = new Date(2026, 5, 1);
+  const timedEvents: CalendarEvent[] = [9, 10, 11, 12, 13].map((hour) => ({
+    id: `timed-${hour}`,
+    title: `Event ${hour}`,
+    start: new Date(2026, 5, 1, hour),
+    end: new Date(2026, 5, 1, hour + 1),
+  }));
+  const getEventSlots = (events: CalendarEvent[]) =>
+    calculateMonthCellLayout([generateWeekRow(day, 0, enUS)], events, 4).get(
+      day.toISOString(),
+    )?.eventSlots;
+
+  test("a cell shows every event when they fill it exactly", () => {
+    const events = timedEvents.slice(0, 4);
+    expect(getEventSlots(events)).toEqual(
+      events.map((event) => ({ type: "event-item", event })),
+    );
+  });
+
+  test("one event more turns the last row into the hidden count", () => {
+    expect(getEventSlots(timedEvents)).toEqual([
+      ...timedEvents
+        .slice(0, 3)
+        .map((event) => ({ type: "event-item", event })),
+      { type: "more", count: 2 },
+    ]);
+  });
+});
+
 test.describe("hidden calendars", () => {
   const start = new Date(2026, 5, 4, 9);
   const end = new Date(2026, 5, 4, 10);
