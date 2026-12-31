@@ -373,6 +373,59 @@ test.describe("events that end at midnight", () => {
   });
 });
 
+test.describe("month cells with more bars than fit", () => {
+  const monday = new Date(2026, 5, 1);
+  const tuesday = new Date(2026, 5, 2);
+  const makeBar = (id: string, end: Date): CalendarEvent => ({
+    id,
+    title: id,
+    start: monday,
+    end,
+    isAllDay: true,
+  });
+  const getCell = (events: CalendarEvent[], day: Date) =>
+    calculateMonthCellLayout([generateWeekRow(day, 0, enUS)], events, 4).get(
+      day.toISOString(),
+    );
+  const getBarIds = (events: CalendarEvent[], day: Date) =>
+    getCell(events, day)?.barSlots.map((slot) =>
+      "event" in slot ? slot.event.id : slot.type,
+    );
+
+  test("bars that fill the cell exactly all show", () => {
+    const bars = ["a", "b", "c", "d"].map((id) => makeBar(id, monday));
+    expect(getBarIds(bars, monday)).toEqual(["a", "b", "c", "d"]);
+    expect(getCell(bars, monday)?.eventSlots).toEqual([]);
+  });
+
+  test("bars past the last row count as hidden", () => {
+    const bars = ["a", "b", "c", "d", "e"].map((id) => makeBar(id, monday));
+    expect(getBarIds(bars, monday)).toEqual(["a", "b", "c"]);
+    expect(getCell(bars, monday)?.eventSlots).toEqual([
+      { type: "more", count: 2 },
+    ]);
+    expect(getCell(bars, monday)?.totalEvents).toBe(5);
+  });
+
+  test("a bar gives up the last row on all its days when one needs it", () => {
+    const bars = ["a", "b", "c", "d"].map((id) => makeBar(id, tuesday));
+    const call: CalendarEvent = {
+      id: "call",
+      title: "Call",
+      start: new Date(2026, 5, 2, 9),
+      end: new Date(2026, 5, 2, 10),
+    };
+    const events = [...bars, call];
+    expect(getBarIds(events, monday)).toHaveLength(3);
+    expect(getCell(events, monday)?.eventSlots).toEqual([
+      { type: "more", count: 1 },
+    ]);
+    expect(getCell(events, tuesday)?.eventSlots).toEqual([
+      { type: "more", count: 2 },
+    ]);
+  });
+});
+
 test.describe("hidden calendars", () => {
   const start = new Date(2026, 5, 4, 9);
   const end = new Date(2026, 5, 4, 10);
