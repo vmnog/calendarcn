@@ -1261,7 +1261,7 @@ export function calculateMonthCellLayout(
       const remainingSlots = maxSlots - usedSlots;
       const timedEvents = timedByCol[col];
 
-      if (timedEvents.length < remainingSlots) {
+      if (timedEvents.length <= remainingSlots) {
         for (const ev of timedEvents) {
           eventSlots.push({ type: "event-item", event: ev });
         }
