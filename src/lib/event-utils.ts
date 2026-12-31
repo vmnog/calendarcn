@@ -1180,7 +1180,33 @@ export function calculateMonthCellLayout(
       colEvents.sort((a, b) => a.start.getTime() - b.start.getTime());
     }
 
-    // ---- 4. Build slots for each day cell ----
+    // ---- 4. Take out the bars that don't fit, and count them per column ----
+    // The last slot holds a bar only while none of its cells needs that slot
+    // for "+N more".
+    const slotsNeeded = row.days.map((_, col) => {
+      const lastBarSlot = slotAssignments.findLastIndex((bars) =>
+        bars.some((bar) => col >= bar.startCol && col <= bar.endCol),
+      );
+      return lastBarSlot + 1 + timedByCol[col].length;
+    });
+    const hiddenBars = row.days.map(() => 0);
+    slotAssignments.forEach((bars, slotIdx) => {
+      slotAssignments[slotIdx] = bars.filter((bar) => {
+        const fits =
+          slotIdx < maxSlots - 1 ||
+          (slotIdx === maxSlots - 1 &&
+            slotsNeeded
+              .slice(bar.startCol, bar.endCol + 1)
+              .every((needed) => needed <= maxSlots));
+        if (fits) return true;
+        for (let col = bar.startCol; col <= bar.endCol; col++) {
+          hiddenBars[col]++;
+        }
+        return false;
+      });
+    });
+
+    // ---- 5. Build slots for each day cell ----
     for (let col = 0; col < row.days.length; col++) {
       const day = row.days[col];
       const key = startOfDay(day.date).toISOString();
@@ -1189,7 +1215,7 @@ export function calculateMonthCellLayout(
       const eventSlots: MonthCellSlot[] = [];
 
       // Count total events touching this cell
-      let totalEvents = timedByCol[col].length;
+      let totalEvents = timedByCol[col].length + hiddenBars[col];
       for (const slotRow of slotAssignments) {
         for (const assignment of slotRow) {
           if (col >= assignment.startCol && col <= assignment.endCol) {
@@ -1261,11 +1287,11 @@ export function calculateMonthCellLayout(
       const remainingSlots = maxSlots - usedSlots;
       const timedEvents = timedByCol[col];
 
-      if (timedEvents.length < remainingSlots) {
+      if (hiddenBars[col] === 0 && timedEvents.length < remainingSlots) {
         for (const ev of timedEvents) {
           eventSlots.push({ type: "event-item", event: ev });
         }
-      } else if (timedEvents.length === 0) {
+      } else if (hiddenBars[col] === 0 && timedEvents.length === 0) {
         // Nothing to render
       } else {
         const availableForTimed = Math.max(0, remainingSlots - 1);
@@ -1273,7 +1299,8 @@ export function calculateMonthCellLayout(
         for (const ev of timedToShow) {
           eventSlots.push({ type: "event-item", event: ev });
         }
-        const hiddenCount = timedEvents.length - timedToShow.length;
+        const hiddenCount =
+          timedEvents.length - timedToShow.length + hiddenBars[col];
         if (hiddenCount > 0) {
           eventSlots.push({ type: "more", count: hiddenCount });
         }
